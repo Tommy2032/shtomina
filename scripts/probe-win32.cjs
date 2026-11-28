@@ -1,0 +1,12 @@
+﻿const koffi = require("koffi");
+const user32 = koffi.load("user32.dll");
+const GetForegroundWindow = user32.func("uintptr_t __stdcall GetForegroundWindow()");
+const GetWindowThreadProcessId = user32.func("uint32 __stdcall GetWindowThreadProcessId(uintptr_t hWnd, _Out_ uint32 *pid)");
+const GetKeyboardLayout = user32.func("uintptr_t __stdcall GetKeyboardLayout(uint32 idThread)");
+const GetKeyState = user32.func("short __stdcall GetKeyState(int nVirtKey)");
+const hwnd = GetForegroundWindow();
+const pid = [0];
+const tid = GetWindowThreadProcessId(hwnd, pid);
+const hkl = GetKeyboardLayout(tid);
+console.log({hwnd, pid: pid[0], tid, hkl, langid: (Number(hkl) & 0xFFFF).toString(16), caps: GetKeyState(0x14) & 1});
+console.log("koffi", koffi.version);
